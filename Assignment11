@@ -315,3 +315,93 @@ abhishekunix@AP-PF4ZQPDJ:~/production/shellscripts$ cat warning.txt
 2026-11-18 10:05:33 WARNING Disk usage reached 85 percent
 2026-11-18 12:05:15 WARNING Network latency is high
 
+4.Create a function that checks whether a directory exists; create it if it doesn't.
+
+#!/bin/bash
+checkD() {
+        if [ -d "$directory"];then
+                echo "Directory Exists"
+        else
+                echo "Directory not found , hence creating"
+                mkdir $directory
+
+        fi
+}
+read -p "Enter directory name to search : "  $d
+checkD $d
+
+5.Write a function that accepts two numbers and returns their maximum.
+#!/bin/bash
+max(){
+        if [ $num1 -ge $num2 ];then
+                echo "Greatest number : $num1"
+        else
+                echo "Gretest number : $num2"
+        fi
+}
+
+read -p "Enter 2 numbers :" num1 num2
+max $num1 $num2
+Output
+Enter 2 numbers :45 56
+Gretest number : 56
+
+6.Accept multiple filenames as arguments and report which files exist and which are missing.
+
+#!/bin/bash
+for file in $@
+do
+        if [ -f $file ];then
+                echo "$file : File exists"
+        else
+                echo "$file : Doesn't exists"
+        fi
+done
+
+
+Output
+abhishekunix@AP-PF4ZQPDJ:~/production/shellscripts$ ./A46.sh A44.sh A42.sh A56.sh
+A44.sh : File exists
+A42.sh : File exists
+A56.sh : Doesn't exists
+
+7.Back up a directory by creating a timestamped .tar.gz archive. Take directory name as arguments
+
+#!/bin/bash
+read -p "Enter directory name to be archived : " dirname
+if [ -d $dirname ]; then
+
+
+    timestamp=$(date +%Y%m%d_%H%M%S) #gets the date
+
+    backup="${dirname}_${timestamp}.tar.gz" #creates the file name as directory+date.tar.gz
+
+    tar -czvf "$backup" "$dirname" #archives the file
+        echo "Back up created as $backup"
+else
+        echo "Enter correct directory name"
+fi
+ ./A47.sh
+Enter directory name to be archived : test
+test/
+test/file.txt
+Back up created as test_20261128_142444.tar.gz
+ ==================================================================
+Disk monitoring: Check disk usage and print a warning if any mounted filesystem exceeds 80%.
+
+#!/bin/bash
+df -P | awk '
+NR > 1{
+        usage=$5
+        gsub("%", "" , usage)
+        if (usage > 80){
+                print "Warning : Disk usage is above 80% on " $6
+                warning = 1
+        }
+}
+END {
+        if (warning != 1){
+                print "All disks healthy, usage is below 80%"
+        }
+}'
+
